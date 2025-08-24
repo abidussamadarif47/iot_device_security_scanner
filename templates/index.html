@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><title>IoT Scanner</title>
+<style>body{font-family:Arial;background:#f7fafc;padding:24px}.card{background:#fff;padding:18px;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.08);max-width:1000px;margin:auto}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border:1px solid #e5e7eb;padding:8px;text-align:left}th{background:#f3f4f6}.tag{padding:2px 6px;border-radius:6px;background:#eef2ff;display:inline-block;margin-right:6px}.warn{background:#fee2e2}</style>
+</head>
+<body><div class="card">
+<h1>IoT Device Security Scanner</h1>
+<form method="post">
+<label>Subnet (CIDR):</label><input name="subnet" placeholder="192.168.1.0/24" value="{{ subnet }}" required/>
+<label>Ports:</label><input name="ports" value="{{ ports }}"/>
+<button type="submit">Scan</button>
+</form>
+{% if results %}
+<h3>Live Hosts: {{ results['summary']['hosts_up'] }} / {{ results['summary']['hosts_total'] }}</h3>
+<table><tr><th>Host</th><th>Open Ports</th><th>HTTP Title</th><th>Fingerprints</th><th>Warnings</th></tr>
+{% for r in results['hosts'] %}
+<tr><td>{{ r['ip'] }}</td><td>{{ r['open_ports'] }}</td><td>{{ r.get('http_title','') }}</td>
+<td>{% for f in r.get('fingerprints',[]) %}<span class="tag">{{ f }}</span>{% endfor %}</td>
+<td>{% for w in r.get('warnings',[]) %}<span class="tag warn">{{ w }}</span>{% endfor %}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+<p><small>Educational use only.</small></p></div></body></html>
